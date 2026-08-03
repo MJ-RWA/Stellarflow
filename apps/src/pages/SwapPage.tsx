@@ -21,6 +21,11 @@ export default function SwapPage() {
 
   const toAsset: AssetCode = fromAsset === 'XLM' ? 'USDC' : 'XLM';
   const fromBalance = balances.find(b => b.assetCode === fromAsset)?.amount ?? '0';
+  // Calculate spendable XLM (total minus minimum reserve minus fee buffer)
+  const nonXlmTrustlines = balances.filter(b => b.assetCode !== 'XLM').length;
+  const maxSwappable = fromAsset === 'XLM'
+  ? Math.max(0, parseFloat(fromBalance) - (2 + nonXlmTrustlines) * 0.5 - 0.001).toFixed(4)
+  : fromBalance;
 
   // Need a trustline for USDC to receive it
   const hasUsdcTrustline = balances.some(b => b.assetCode === 'USDC');
@@ -128,7 +133,7 @@ export default function SwapPage() {
             onChange={e => setAmount(e.target.value)}
           />
           <button
-            onClick={() => setAmount(fromBalance)}
+            onClick={() => setAmount(maxSwappable)}
             className="text-xs text-stellar-600 hover:text-stellar-400 border border-border rounded-lg px-2 py-1 transition-colors"
           >
             Max
