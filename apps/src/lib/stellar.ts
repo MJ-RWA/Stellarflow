@@ -145,15 +145,30 @@ export async function submitTx(signedXdr: string): Promise<{ hash: string }> {
   const json = await res.json();
 
   if (!res.ok) {
-    // Pull the most useful detail out of the Horizon error envelope
-    const codes = json?.extras?.result_codes;
-    if (codes) {
-      const ops = Array.isArray(codes.operations) ? codes.operations.join(', ') : '';
-      const tx = codes.transaction ?? '';
-      throw new Error(`Horizon error — tx: ${tx}${ops ? `, op: ${ops}` : ''}`);
-    }
-    throw new Error(json?.title ?? json?.detail ?? `HTTP ${res.status}`);
+  const codes = json?.extras?.result_codes;
+  if (codes) {
+    const opCode = codes.operations?.[0];
+    const txCode = codes.transaction;
+
+    const ERROR_MESSAGES: Record<string, string> = {
+      op_underfunded: 'Insufficient balance. Stellar requires a minimum XLM reserve (0.5 XLM per trustline). Top up your XLM and try again.',
+      op_no_trust: 'The destination account has no trustline for this asset. They need to add it in their wallet first.',
+      op_no_destination: 'Destination account does not exist on Stellar. The recipient needs to activate their account first.',
+      op_bad_auth: 'Transaction signature invalid. Try disconnecting and reconnecting Freighter.',
+      op_src_no_trust: 'You do not have a trustline for this asset. Add it in Freighter under Settings → Add Asset.',
+      op_line_full: 'The destination trustline is full.',
+      op_too_few_offers: 'Not enough liquidity for this swap. Try a smaller amount.',
+      tx_bad_seq: 'Sequence number mismatch. Please retry the transaction.',
+    };
+
+    const message = (opCode && ERROR_MESSAGES[opCode])
+      || (txCode && ERROR_MESSAGES[txCode])
+      || `Transaction failed (${txCode ?? ''}${opCode ? ` / ${opCode}` : ''})`;
+
+    throw new Error(message);
   }
+  throw new Error(json?.title ?? json?.detail ?? `HTTP ${res.status}`);
+}
 
   return { hash: json.hash };
 }
