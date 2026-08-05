@@ -5,6 +5,7 @@ import { buildSendTx, submitTx, USDC_ASSET } from '../lib/stellar';
 import AssetBadge from '../components/AssetBadge';
 import toast from 'react-hot-toast';
 import { CheckCircle, ArrowRight } from 'lucide-react';
+import AddressInput from '../components/AddressInput';
 
 const ASSETS = [
   { code: 'XLM', label: 'Stellar Lumens' },
@@ -109,28 +110,21 @@ export default function SendPage() {
       </div>
 
       {/* Destination */}
-      <div className="mb-4">
-        <label className="text-stellar-600 text-xs font-display font-600 uppercase tracking-widest block mb-2">
-          Destination Address
+       <div className="mb-4">
+       <label className="text-stellar-600 text-xs font-display font-600 uppercase tracking-widest block mb-2">
+        Destination Address
         </label>
-        <input
-          className="input-field font-mono text-sm"
-          placeholder="G..."
-          value={destination}
-          onChange={e => {
-          const val = e.target.value;
-          setDestination(val);
-          if (val.length === 0) {
-          setDestError('');
-          } else if (!val.startsWith('G') || val.length !== 56) {
-          setDestError('Invalid Stellar address — must start with G and be 56 characters');
-          } else {
-          setDestError('');
-         }
-          }}
-        />
-        {destError && <p className="text-red-500 text-xs mt-1">{destError}</p>}
-      </div>
+        <AddressInput
+        value={destination}
+        onChange={val => {
+        setDestination(val);
+        if (val.length === 0) setDestError('');
+        else if (!val.startsWith('G') || val.length !== 56) setDestError('Invalid Stellar address');
+        else setDestError('');
+       }}
+       error={destError}
+       />
+       </div>
 
       {/* Amount */}
       <div className="mb-4">
