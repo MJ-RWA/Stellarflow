@@ -23,6 +23,7 @@ export default function SendPage() {
 
   const selectedAsset = ASSETS.find(a => a.code === asset)!;
   const balance = balances.find(b => b.assetCode === asset)?.amount ?? '0';
+  const [destError, setDestError] = useState('');
 
   async function handleSend() {
     if (!address || !destination || !amount) return;
@@ -116,8 +117,19 @@ export default function SendPage() {
           className="input-field font-mono text-sm"
           placeholder="G..."
           value={destination}
-          onChange={e => setDestination(e.target.value)}
+          onChange={e => {
+          const val = e.target.value;
+          setDestination(val);
+          if (val.length === 0) {
+          setDestError('');
+          } else if (!val.startsWith('G') || val.length !== 56) {
+          setDestError('Invalid Stellar address — must start with G and be 56 characters');
+          } else {
+          setDestError('');
+         }
+          }}
         />
+        {destError && <p className="text-red-500 text-xs mt-1">{destError}</p>}
       </div>
 
       {/* Amount */}
@@ -162,7 +174,7 @@ export default function SendPage() {
 
       <button
         onClick={handleSend}
-        disabled={loading || !destination || !amount}
+        disabled={loading || !destination || !amount || !!destError}
         className="w-full btn-primary flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {loading ? 'Signing & sending…' : <>Send {asset} <ArrowRight size={16} /></>}
