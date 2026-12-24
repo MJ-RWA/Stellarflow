@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useWallet } from '../context/WalletContext';
 import { useBalances } from '../hooks/useBalances';
 import { buildSendTx, submitTx, USDC_ASSET } from '../lib/stellar';
@@ -12,9 +13,13 @@ const ASSETS = [
 ];
 
 export default function SendPage() {
+  const [searchParams] = useSearchParams();
   const { address, signTx } = useWallet();
   const { balances, refresh } = useBalances(address);
-  const [asset, setAsset] = useState('XLM');
+  const initialAsset = searchParams.get('asset')?.toUpperCase();
+  const [asset, setAsset] = useState(
+    ASSETS.some(a => a.code === initialAsset) ? initialAsset! : 'XLM',
+  );
   const [destination, setDestination] = useState('');
   const [amount, setAmount] = useState('');
   const [memo, setMemo] = useState('');

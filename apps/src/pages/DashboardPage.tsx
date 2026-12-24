@@ -1,6 +1,6 @@
 import { useWallet } from '../context/WalletContext';
 import { useBalances } from '../hooks/useBalances';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { RefreshCw, LogOut, Copy, ExternalLink } from 'lucide-react';
 import AssetBadge from '../components/AssetBadge';
 import { truncateAddress } from '../lib/stellar';
@@ -103,7 +103,11 @@ export default function DashboardPage() {
         ) : (
           <div className="space-y-3">
             {balances.map(b => (
-              <div key={b.asset} className="glass rounded-xl p-4 flex items-center justify-between hover:border-stellar-500/30 transition-colors cursor-default">
+              <Link
+                key={b.asset}
+                to={`/asset/${b.assetCode}`}
+                className="glass rounded-xl p-4 flex items-center justify-between hover:border-stellar-500/40 transition-colors cursor-pointer block"
+              >
                 <div className="flex items-center gap-3">
                   <AssetBadge asset={b.assetCode} />
                   <div>
@@ -117,7 +121,7 @@ export default function DashboardPage() {
                   <p className="font-mono text-white text-sm font-medium">{b.amount}</p>
                   <p className="text-stellar-700 text-xs font-body">{b.assetCode}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

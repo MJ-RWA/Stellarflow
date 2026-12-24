@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useWallet } from '../context/WalletContext';
 import { useBalances } from '../hooks/useBalances';
 import { getSwapQuote, buildSwapTx, submitTx, USDC_ASSET } from '../lib/stellar';
@@ -10,9 +11,13 @@ import { ArrowUpDown, Loader2, ArrowRight, CheckCircle, Info } from 'lucide-reac
 type AssetCode = 'XLM' | 'USDC';
 
 export default function SwapPage() {
+  const [searchParams] = useSearchParams();
   const { address, signTx } = useWallet();
   const { balances, refresh } = useBalances(address);
-  const [fromAsset, setFromAsset] = useState<AssetCode>('XLM');
+  const paramFrom = searchParams.get('from')?.toUpperCase();
+  const [fromAsset, setFromAsset] = useState<AssetCode>(
+    paramFrom === 'USDC' ? 'USDC' : 'XLM',
+  );
   const [amount, setAmount] = useState('');
   const [quote, setQuote] = useState<SwapQuoteResult | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
