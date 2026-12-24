@@ -10,6 +10,7 @@ import SwapPage from './pages/SwapPage';
 import RequestPage from './pages/RequestPage';
 import PayPage from './pages/PayPage';
 import SchedulePage from './pages/SchedulePage';
+import AssetDetailPage from './pages/AssetDetailPage';
 
 function Layout() {
   const location = useLocation();
@@ -20,6 +21,7 @@ function Layout() {
         <Route path="/" element={<ConnectPage />} />
         <Route path="/pay" element={<PayPage />} />
         <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+        <Route path="/asset/:code" element={<ProtectedRoute><AssetDetailPage /></ProtectedRoute>} />
         <Route path="/send" element={<ProtectedRoute><SendPage /></ProtectedRoute>} />
         <Route path="/swap" element={<ProtectedRoute><SwapPage /></ProtectedRoute>} />
         <Route path="/request" element={<ProtectedRoute><RequestPage /></ProtectedRoute>} />
