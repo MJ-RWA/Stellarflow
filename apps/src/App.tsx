@@ -10,6 +10,7 @@ import SwapPage from './pages/SwapPage';
 import RequestPage from './pages/RequestPage';
 import PayPage from './pages/PayPage';
 import SchedulePage from './pages/SchedulePage';
+import PathExplorerPage from './pages/PathExplorerPage';
 
 function Layout() {
   const location = useLocation();
@@ -22,6 +23,7 @@ function Layout() {
         <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
         <Route path="/send" element={<ProtectedRoute><SendPage /></ProtectedRoute>} />
         <Route path="/swap" element={<ProtectedRoute><SwapPage /></ProtectedRoute>} />
+        <Route path="/paths" element={<ProtectedRoute><PathExplorerPage /></ProtectedRoute>} />
         <Route path="/request" element={<ProtectedRoute><RequestPage /></ProtectedRoute>} />
         <Route path="/schedule" element={<ProtectedRoute><SchedulePage /></ProtectedRoute>} />
       </Routes>
