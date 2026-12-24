@@ -1,3 +1,5 @@
+import type * as StellarSdk from '@stellar/stellar-sdk';
+
 export interface WalletState {
   address: string | null;
   network: string | null;
@@ -53,4 +55,13 @@ export interface ScheduledPayment {
   enabled: boolean;
   createdAt: string;
   executionLog: { date: string; hash: string; status: 'success' | 'failed'; error?: string }[];
+}
+
+export interface PathOption {
+  rank: number;
+  pathLabels: string[];
+  pathAssets: StellarSdk.Asset[];
+  destinationAmount: string;
+  rate: string;
+  isBest: boolean;
 }

@@ -1,5 +1,8 @@
 import * as StellarSdk from '@stellar/stellar-sdk';
-import type { Balance, SwapQuote } from '../types';
+import type { Balance, PathOption, SwapQuote } from '../types/index.ts';
+import { mapHorizonPathsToOptions, resolveStellarAsset } from './paths.ts';
+
+export type { PathOption };
 
 const HORIZON_URL = 'https://horizon-testnet.stellar.org';
 const NETWORK_PASSPHRASE = StellarSdk.Networks.TESTNET;
@@ -97,6 +100,27 @@ export async function getSwapQuote(
   } catch (e) {
     console.error('getSwapQuote error', e);
     return null;
+  }
+}
+
+export async function findAllPaths(
+  fromAssetCode: string,
+  toAssetCode: string,
+  amount: string,
+  fromIssuer?: string,
+  toIssuer?: string
+): Promise<PathOption[]> {
+  try {
+    if (!amount || parseFloat(amount) <= 0) return [];
+    const sendAsset = resolveStellarAsset(fromAssetCode, fromIssuer);
+    const destAsset = resolveStellarAsset(toAssetCode, toIssuer);
+    if (sendAsset.equals(destAsset)) return [];
+
+    const paths = await server.strictSendPaths(sendAsset, amount, [destAsset]).call();
+    return mapHorizonPathsToOptions(paths.records, fromAssetCode, toAssetCode, amount);
+  } catch (e) {
+    console.error('findAllPaths error', e);
+    return [];
   }
 }
 
